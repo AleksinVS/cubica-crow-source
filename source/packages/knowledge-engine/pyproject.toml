@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cubica-knowledge-engine"
+version = "0.1.0"
+description = "Host-controlled adapter for the pinned CROW Wiki"
+readme = "README.md"
+license-files = ["notices/AGPL-3.0.txt", "notices/Apache-2.0.md", "notices/NOTICE"]
+requires-python = ">=3.11"
+dependencies = ["llmwiki2==1.0.5", "jsonschema==4.26.0", "snowballstemmer==3.0.1"]
+
+[project.scripts]
+cubica-knowledge = "cubica_knowledge_engine.cli:main"
+cubica-knowledge-view = "cubica_knowledge_engine.viewer:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cubica_knowledge_engine = ["crow-engine.schema.json", "viewer.js", "viewer.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

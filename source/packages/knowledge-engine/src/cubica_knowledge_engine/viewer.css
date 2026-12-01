@@ -1,0 +1,16 @@
+/* The native DOM still has its event targets. The HTTP allowlist enforces read-only access. */
+#newfolder, #areas, #memory, #add, #pick, #gear, #files, #overlay, #queue,
+#models, .ledger, .ledgers > .label, .acts, .note-actions,
+#gnew, #gdel, #gempty, [data-new-note], [data-empty], label[for="files"],
+#view .hero .words > p, #view .cards, #view .notice {
+  display: none !important;
+}
+
+#viewer-results {
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+#viewer-results li + li {
+  margin-top: .8rem;
+}

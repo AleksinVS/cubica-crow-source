@@ -1,0 +1,4 @@
+{
+  ".": "Python source packages for the CROW adapter.",
+  "cubica_knowledge_engine": "Pinned native Wiki adapter, canonical generated schema validator and engineering/stdio entrypoints."
+}

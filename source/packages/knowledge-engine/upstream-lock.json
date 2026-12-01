@@ -1,0 +1,12 @@
+{
+  "package": "llmwiki2",
+  "version": "1.0.5",
+  "repository": "https://github.com/crow-hq/llm-wiki-v2",
+  "revision": "3333c71485bf271a89544090647a91abe25c70ca",
+  "artifact_url": "https://codeload.github.com/crow-hq/llm-wiki-v2/tar.gz/3333c71485bf271a89544090647a91abe25c70ca",
+  "sha256": "9990720fd1b995b533d51704b6f03fdfc1627182ac9ec51a2d5a1c6c37db74c6",
+  "license": "AGPL-3.0-or-later",
+  "python": ">=3.11",
+  "lock_target": "CPython 3.12 Linux x86_64",
+  "production_delivery": "gated: license/deployment compatibility and live model acceptance not established"
+}

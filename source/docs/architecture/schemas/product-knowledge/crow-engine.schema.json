@@ -1,0 +1,1677 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cubica.dev/schemas/product-knowledge/crow-engine.schema.json",
+  "title": "CROW engine stdio v1",
+  "description": "One request per child. Every model call requires a synchronous host response. Host supplies an isolated staging directory and enforces whole-space/source/history authorization. Document revisions hash exact file bytes; request revision identifies the host bundle. Read continuation offsets count Unicode code points in utf8 text or base64 characters. ask is engineering-only. Optional byte limits are operational guards, not corpus quotas.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/model_call"
+    },
+    {
+      "$ref": "#/$defs/model_response"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "origin": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "modified": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "account",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "request"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bundle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "space_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "enum": [
+            "ingest",
+            "ingest_file",
+            "select",
+            "search",
+            "read",
+            "patch",
+            "forget",
+            "check",
+            "health",
+            "audit",
+            "ask"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "llm_model": {
+              "type": "string"
+            },
+            "read_chars": {
+              "type": "integer",
+              "minimum": 8000
+            },
+            "note_chars": {
+              "type": "integer",
+              "minimum": 1000
+            },
+            "allow_classifier_fallback": {
+              "type": "boolean"
+            },
+            "max_bundle_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_upload_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "candidate_limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "passage_chars": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 2400
+            },
+            "embedding_model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "embedding_only": {
+              "type": "boolean"
+            },
+            "embedding_fragments": {
+              "type": "boolean"
+            },
+            "embedding_cache_root": {
+              "type": "string",
+              "minLength": 1
+            },
+            "embedding_cache_scope": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "embedding_cache_provider": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "id",
+        "bundle",
+        "space_id",
+        "revision",
+        "operation",
+        "args"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ingest"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "string"
+                  },
+                  "origin": {
+                    "$ref": "#/$defs/origin"
+                  },
+                  "fields": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "text",
+                  "origin"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ingest_file"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "filename": {
+                    "type": "string"
+                  },
+                  "data_base64": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "string"
+                  },
+                  "origin": {
+                    "$ref": "#/$defs/origin"
+                  },
+                  "fields": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "data_base64",
+                  "origin"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "select"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "search"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "$ref": "#/$defs/search_args"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "read"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "expected_revision": {
+                    "type": "string"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "patch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "expected_revision": {
+                    "type": "string"
+                  },
+                  "old_text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "new_text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "expected_revision",
+                  "old_text",
+                  "new_text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "forget"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "origin_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "origin_key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "check"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "health"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "audit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ask"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "model_call": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "model_call"
+        },
+        "id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "channel": {
+          "enum": [
+            "llm",
+            "classifier",
+            "embedder"
+          ]
+        },
+        "op": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "id",
+        "request_id",
+        "channel",
+        "op",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "model_response": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "model_response"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "error": {
+          "enum": [
+            "policy_denied",
+            "auth_denied",
+            "cancelled",
+            "unknown_outcome",
+            "classifier_unavailable"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "id",
+        "ok"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "payload"
+            ],
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "error"
+            ],
+            "not": {
+              "required": [
+                "payload"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "space_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "action": {
+                "enum": [
+                  "added",
+                  "modified",
+                  "deleted"
+                ]
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "error": {
+          "enum": [
+            "invalid_request",
+            "invalid_bundle",
+            "invalid_path",
+            "revision_conflict",
+            "policy_denied",
+            "auth_denied",
+            "cancelled",
+            "unknown_outcome",
+            "model_failure",
+            "unsafe_replacement",
+            "operation_failed"
+          ]
+        },
+        "operation": {
+          "enum": [
+            "ingest",
+            "ingest_file",
+            "select",
+            "search",
+            "read",
+            "patch",
+            "forget",
+            "check",
+            "health",
+            "audit",
+            "ask"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "id",
+        "ok"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "space_id",
+              "revision",
+              "data",
+              "changes",
+              "operation"
+            ],
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "error"
+            ],
+            "not": {
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "ingest"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/write_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "ingest_file"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/write_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "select"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/select_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "search"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/search_data"
+              },
+              "changes": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "read"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/read_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "patch"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/patch_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "forget"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/forget_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "check"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/check_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "health"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/health_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "audit"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/audit_data"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "operation": {
+                "const": "ask"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/ask_data"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "origin_key": {
+          "type": "string"
+        },
+        "removed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "resource"
+      ],
+      "additionalProperties": true
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "space_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "disputed": {
+          "type": "boolean"
+        },
+        "encoding": {
+          "enum": [
+            "utf8",
+            "base64"
+          ]
+        }
+      },
+      "required": [
+        "space_id",
+        "id",
+        "path",
+        "revision",
+        "body",
+        "metadata",
+        "sources",
+        "disputed",
+        "encoding"
+      ],
+      "additionalProperties": false
+    },
+    "write_data": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "created",
+            "merged",
+            "unchanged"
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/document"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/document"
+          }
+        }
+      },
+      "required": [
+        "action",
+        "note",
+        "parts"
+      ],
+      "additionalProperties": false
+    },
+    "select_data": {
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/document"
+          }
+        }
+      },
+      "required": [
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "search_data": {
+      "type": "object",
+      "properties": {
+        "hits": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "match_offset": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "title",
+              "revision"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_offset": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "hits"
+      ],
+      "additionalProperties": false
+    },
+    "read_data": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/document"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_offset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "total_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "document",
+        "offset",
+        "next_offset",
+        "total_chars"
+      ],
+      "additionalProperties": false
+    },
+    "patch_data": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "$ref": "#/$defs/document"
+        }
+      },
+      "required": [
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "forget_data": {
+      "type": "object",
+      "properties": {
+        "removed": {
+          "type": "boolean"
+        },
+        "origin_key": {
+          "type": "string"
+        },
+        "deleted_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "removed",
+        "origin_key",
+        "deleted_paths"
+      ],
+      "additionalProperties": false
+    },
+    "check_data": {
+      "type": "object",
+      "properties": {
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "profile_problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profile_problem"
+          }
+        }
+      },
+      "required": [
+        "problems",
+        "profile_problems"
+      ],
+      "additionalProperties": false
+    },
+    "health_data": {
+      "type": "object",
+      "properties": {
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "folder": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string"
+              },
+              "filed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "new_subfolders": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fallbacks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "share": {
+                "type": "number"
+              },
+              "flag": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "folder",
+              "month",
+              "filed",
+              "new_subfolders",
+              "fallbacks",
+              "share",
+              "flag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "folders"
+      ],
+      "additionalProperties": false
+    },
+    "audit_data": {
+      "type": "object",
+      "properties": {
+        "proposals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "current": {
+                "type": "string"
+              },
+              "proposed": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "applied": {
+                "const": false
+              }
+            },
+            "required": [
+              "path",
+              "id",
+              "title",
+              "current",
+              "proposed",
+              "confidence",
+              "applied"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "proposals"
+      ],
+      "additionalProperties": false
+    },
+    "ask_data": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "tombstones": {
+      "type": "object",
+      "properties": {
+        "origin_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "origin_keys"
+      ],
+      "additionalProperties": false
+    },
+    "okf_metadata": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "resource": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": true
+          }
+        },
+        "generated": {
+          "type": "object",
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "body_hash": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "cubica_note_metadata": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/okf_metadata"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "Note"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string"
+            },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "resource": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "source_id": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "resource"
+                ],
+                "additionalProperties": true
+              }
+            },
+            "generated": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "at": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "body_hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "by",
+                "at",
+                "body_hash"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "title",
+            "description",
+            "sources",
+            "generated"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "cubica_raw_metadata": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/okf_metadata"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "Source"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "origin": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "account": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "source",
+                "account",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            "generated": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "at": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "by",
+                "at"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "title",
+            "hash",
+            "origin",
+            "generated"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "profile_problem": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "invalid_markdown",
+            "metadata_shape",
+            "body_hash_mismatch",
+            "raw_hash_mismatch",
+            "missing_raw",
+            "source_id_mismatch"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "search_args": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 32000
+        },
+        "mode": {
+          "enum": [
+            "ranked",
+            "literal"
+          ]
+        },
+        "where": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  }
+                },
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "include_sources": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "literal"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "question"
+            ],
+            "properties": {
+              "question": {}
+            }
+          },
+          "else": {
+            "properties": {
+              "include_sources": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

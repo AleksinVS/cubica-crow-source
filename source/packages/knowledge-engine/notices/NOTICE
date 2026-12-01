@@ -1,0 +1,59 @@
+llm-wiki-v2
+Copyright 2026 Federico Cesarini, Marco Sassarini
+
+This project started as a fork of the Open Knowledge Format (OKF) project by
+Google LLC: https://github.com/GoogleCloudPlatform/open-knowledge-format
+Copyright 2026 Google LLC, licensed under the Apache License 2.0
+(SPDX identifier Apache-2.0), whose text is in LICENSES/Apache-2.0.txt.
+
+The OKF specification, reference agent, viewer, sample bundles and their
+tests have been removed. The wiki's on-disk format is derived from OKF v0.2
+(see "The wiki on disk" in README.md); src/llmw2/bundle/document.py reads and
+writes it and is an independent implementation.
+
+Files carried over from OKF, modified, and keeping their original headers:
+- LICENSES/Apache-2.0.txt (was LICENSE.md): the Apache License 2.0 text, unchanged.
+- pyproject.toml: distribution renamed to llmwiki2, the reference agent
+  and its Google dependencies removed, llmw2 package added.
+- .gitignore: entries added.
+
+Third-party code shipped unmodified in src/llmw2/web/vendor/, each file
+keeping its copyright and license banner:
+- marked 12.0.0 (https://github.com/markedjs/marked), Copyright (c) 2011-2024
+  Christopher Jeffrey, MIT License.
+- DOMPurify 3.1.6 (https://github.com/cure53/DOMPurify), (c) Cure53 and other
+  contributors, Apache License 2.0 or Mozilla Public License 2.0.
+- d3 7.9.0 (https://github.com/d3/d3), Copyright 2010-2023 Mike Bostock, ISC
+  License.
+
+Adapted third-party text: the typed-decision prompt in src/llmw2/models/typed.py
+(TYPED_DECISIONS) is adapted from system-one-adapter
+(https://github.com/typesafe-ai/system-one-adapter-python), Copyright (c) 2026
+TypeSafe AI, MIT License.
+
+Fonts shipped unmodified in src/llmw2/web/vendor/fonts/ (latin subsets as
+packaged by Fontsource 5.3.0), under the SIL Open Font License 1.1, whose text
+is in src/llmw2/web/vendor/fonts/OFL.txt:
+- Pixelify Sans, Copyright 2021 The Pixelify Sans Project Authors.
+- JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors.
+- IBM Plex Sans, Copyright 2019 IBM Corp.
+
+Everything else (Copyright 2026 Federico Cesarini, Marco Sassarini): src/llmw2/
+(outside web/vendor/), tests/wiki/, docs/wiki/, Dockerfile, docker-compose.yml,
+.env.example, NOTICE, CITATION.cff, and the modifications to the files carried
+over from OKF, is licensed under the GNU Affero General Public License v3.0 or
+later (AGPL-3.0-or-later), whose text is in LICENSE.
+
+Code of conduct: CODE_OF_CONDUCT.md is adapted from the Contributor Covenant 2.1
+(https://www.contributor-covenant.org), Creative Commons Attribution 4.0
+International (CC-BY-4.0).
+
+Machine-readable licensing: REUSE.toml states the copyright and licence of the
+files that carry no header (demo, benchmark corpora, documentation,
+examples, images, fonts), following the REUSE specification
+(https://reuse.software). The licence texts are in LICENSES/.
+
+License change: versions up to 0.2.0 were released under the Apache License 2.0
+and stay available under it. Later versions are AGPL-3.0-or-later. The copyright
+holders may also license the software on other terms; contributions are
+accepted under the Contributor License Agreement in CLA.md, which allows this.
